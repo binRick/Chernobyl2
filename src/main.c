@@ -1079,6 +1079,25 @@ static int g_stainReady=0, g_stainTried=0, g_stainColBuf=-1, g_stainAny=0;
 static int g_stainGobNext=0, g_stainPoolNext=0;
 static int g_stainLo[2]={STAIN_VERTS,STAIN_VERTS}, g_stainHi[2]={0,0};   // vertex ranges waiting for upload (gobs, pools)
 
+// Match the world's highp position/depth calculations. The GLES default vertex
+// shader uses mediump, which can round near-surface marks behind the floor.
+static Shader SurfaceShader(void){
+    static Shader shader={0}; static int init=0;
+    if (!init){
+        init=1;
+        if (getenv("C2_DECAL_LOWP")) return (Shader){rlGetShaderIdDefault(),rlGetShaderLocsDefault()};
+        const char *vs=GLSL_HDR
+            "in vec3 vertexPosition; in vec2 vertexTexCoord; in vec4 vertexColor;\n"
+            "uniform mat4 mvp; out vec2 fragTexCoord; out vec4 fragColor;\n"
+            "void main(){ fragTexCoord=vertexTexCoord; fragColor=vertexColor; gl_Position=mvp*vec4(vertexPosition,1.0); }\n";
+        const char *fs=GLSL_HDR
+            "in vec2 fragTexCoord; in vec4 fragColor; uniform sampler2D texture0; uniform vec4 colDiffuse; out vec4 finalColor;\n"
+            "void main(){ finalColor=texture(texture0,fragTexCoord)*colDiffuse*fragColor; }\n";
+        shader=LoadShaderFromMemory(vs,fs);
+    }
+    return shader.id?shader:(Shader){rlGetShaderIdDefault(),rlGetShaderLocsDefault()};
+}
+
 static int StainInit(void){
     if (g_stainReady) return 1;
     if (g_stainTried || !IsWindowReady()) return 0;
@@ -1089,7 +1108,7 @@ static int StainInit(void){
     g_stainMesh.colors=(unsigned char*)MemAlloc(STAIN_VERTS*4);
     UploadMesh(&g_stainMesh, true);
     for (int i=1;i<7;i++) if (g_stainMesh.vboId && g_stainMesh.vboId[i]!=0){ g_stainColBuf=i; break; }   // the colour buffer's slot
-    g_stainMat=LoadMaterialDefault();
+    g_stainMat=LoadMaterialDefault(); g_stainMat.shader=SurfaceShader();
     g_stainReady=(g_stainMesh.vboId && g_stainMesh.vboId[0]!=0 && g_stainColBuf>0);
     return g_stainReady;
 }
@@ -1314,6 +1333,7 @@ static void DrawGroundBlobs(void){
         Image im=GenImageGradientRadial(64,64,0.0f,(Color){0,0,0,255},(Color){0,0,0,0});
         g_blobTex=LoadTextureFromImage(im); UnloadImage(im); SetTextureFilter(g_blobTex,TEXTURE_FILTER_BILINEAR);
     }
+    BeginShaderMode(SurfaceShader());
     rlDrawRenderBatchActive(); rlDisableDepthMask();
     rlSetTexture(g_blobTex.id);
     rlBegin(RL_QUADS);
@@ -1327,6 +1347,7 @@ static void DrawGroundBlobs(void){
     }
     rlEnd(); rlSetTexture(0);
     rlDrawRenderBatchActive(); rlEnableDepthMask();
+    EndShaderMode();
     g_blobN=0;
 }
 static void DrawSmoke(Camera3D cam){
@@ -5085,6 +5106,7 @@ static void Update(void) {
 // tapered streak for blood in flight, a hexagon for a droplet or a glint. (They were spheres and
 // cylinders of 70 to 290 vertices each, which swamped the draw batch in a firefight.)
 static void DrawEffects(void){
+    BeginShaderMode(SurfaceShader());
     for (int i=0;i<MAX_TRACERS;i++) if (g_tracers[i].life>0)
         DrawLine3D(g_tracers[i].a,g_tracers[i].b,(Color){255,240,150,255});
     { void DrawGibs(void); DrawGibs(); }
@@ -5113,6 +5135,23 @@ static void DrawEffects(void){
         Color col=c->col; if (c->life<1.0f) col.a=(unsigned char)(255*c->life);
         DrawCylinderEx(Vector3Subtract(c->pos,Vector3Scale(d,c->len*0.5f)), Vector3Add(c->pos,Vector3Scale(d,c->len*0.5f)), c->rad, c->rad, 6, col);
     }
+    // Developer fixture: repeatable floor decals without combat or auto-aim.
+    // Launch with C2_DECAL_TEST=1 and --no-enemies --god; pan with CHERNOBYL_TURN.
+    { static int enabled=-1, placed=0; static Vector3 spots[3];
+      if (enabled<0) enabled=getenv("C2_DECAL_TEST")!=NULL;
+      if (enabled){
+        if (!placed){
+          Vector3 ahead={sinf(g_yaw),0,cosf(g_yaw)}, side={cosf(g_yaw),0,-sinf(g_yaw)};
+          for (int i=0;i<3;i++){
+            spots[i]=Vector3Add(g_pos,Vector3Add(Vector3Scale(ahead,3.0f),Vector3Scale(side,(i-1)*1.5f)));
+            spots[i].y=g_pos.y-EYE_H;
+          }
+          for (int i=0;i<10;i++) StainAddPool(spots[0].x+0.025f*i,spots[0].y,spots[0].z,0.5f,7u+i,(Color){130,0,0,230});
+          AddScorch(spots[2],(Vector3){0,1,0},0.65f);
+          placed=1;
+        }
+        GroundBlob(spots[1],0.95f,0.42f); GroundBlob(spots[1],0.50f,0.50f);
+      } }
     StainDraw();                                           // settled blood: one mesh, one call
     Matrix view=rlGetMatrixModelview(), inv=MatrixInvert(view);     // the active 3D camera (game or gallery)
     Vector3 eye={inv.m12,inv.m13,inv.m14}, right={view.m0,view.m4,view.m8}, up={view.m1,view.m5,view.m9};
@@ -5152,6 +5191,7 @@ static void DrawEffects(void){
     DrawScorch();                                          // flamethrower soot, laid on the surfaces it touched
     for (int i=0;i<MAX_GREN;i++) if (g_gren[i].active)     // in-flight grenades: a small dark sphere
         DrawSphereEx(g_gren[i].pos, 0.13f, 8, 8, (Color){45,50,42,255});
+    EndShaderMode();
 }
 
 static void DrawWorld(void) {
