@@ -1,0 +1,9 @@
+# The Short's voice-over: clip | line. ElevenLabs, George (JBFqnCBsd6RMkjVDRZzb), eleven_multilingual_v2 -- the voice of
+# the demo (tools/demo/narration.txt). Claims come from the App Store text: the reactor gone, cooks and butchers, waves
+# "bigger, faster, tougher", "lure them in and let it do the work", four weapons, claymores; free on the App Store and web.
+V1 | The reactor is gone. The cooks are not.
+V2 | Every wave, more of them. Bigger. Faster.
+V3 | So lure them in, and let the plant do the work.
+V4 | Steam. Current. Fire.
+V5 | Four guns. Claymores. See how far you get.
+V6 | Chernobyl Two: Liquidator. Free on the App Store, and in your browser.

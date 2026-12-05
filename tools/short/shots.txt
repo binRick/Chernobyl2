@@ -1,0 +1,18 @@
+# The Short's takes (tools/short/shoot.sh): name | frames | game flags | env (besides CHERNOBYL_BACKGROUND=1
+# CHERNOBYL_CLEAN_HUD=1 CHERNOBYL_NO_SCORES=1); _ in an env value is a space. Weapon slots: 0 grenade launcher,
+# 1 Remington, 2 minigun, 5 flamethrower. Each take is filmed by the game itself (--record, 1920x1080 60 fps).
+swarm     | 1200 | --god --kite --autofire --stress --weapon 2   |
+flame     | 1200 | --god --kite --autofire --stress --weapon 5   |
+grenade   | 1200 | --god --kite --autofire --stress --weapon 0   |
+shotgun   | 1200 | --god --kite --autofire --stress --weapon 1   |
+mines     | 1500 | --god --kite --stress                         | CHERNOBYL_MINE_PICK=0.5 CHERNOBYL_MINE_AUTO=2.5
+boss      | 1500 | --god --kite --autofire --boss --weapon 2     |
+bot       | 3600 | --god --bot                                   |
+trap-0    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=0 CHERNOBYL_TRAP_FIRE=0_near CHERNOBYL_AT_PLAY=1
+trap-1    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=1 CHERNOBYL_TRAP_FIRE=1_near CHERNOBYL_AT_PLAY=1
+trap-2    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=2 CHERNOBYL_TRAP_FIRE=2_near CHERNOBYL_AT_PLAY=1
+trap-3    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=3 CHERNOBYL_TRAP_FIRE=3_near CHERNOBYL_AT_PLAY=1
+trap-4    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=4 CHERNOBYL_TRAP_FIRE=4_near CHERNOBYL_AT_PLAY=1
+trap-5    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=5 CHERNOBYL_TRAP_FIRE=5_near CHERNOBYL_AT_PLAY=1
+trap-6    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=6 CHERNOBYL_TRAP_FIRE=6_near CHERNOBYL_AT_PLAY=1
+trap-7    | 1200 | --god --stress                                | CHERNOBYL_AT_TRAP=7 CHERNOBYL_TRAP_FIRE=7_near CHERNOBYL_AT_PLAY=1

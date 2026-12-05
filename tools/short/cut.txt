@@ -1,0 +1,14 @@
+# The Short (1080x1920): seg | take (build/short/takes/<take>.mp4; card:<name>@<take> = a card over that take, blurred) | in (s) | dur (s) |
+#   crop centre x in the 1920-wide take (a 1080x1080 square is cut round it) | voice clip, or clip.piece (the clip split
+#   at its pauses: V4.1 = its second word group), or - | voice start in the segment (s) | caption (the words spoken)
+s1  | swarm    | 9.4  | 2.9 | 960  | V1   | 0.10 | The reactor is gone. The cooks are not.
+s2  | flame    | 16.5 | 2.5 | 960  | V2   | 0.15 | Every wave, more of them. Bigger. Faster.
+s3  | grenade  | 11.2 | 2.4 | 900  | -    | 0    |
+s4  | trap-7   | 8.3  | 3.0 | 700  | V3   | 0.10 | So lure them in, and let the plant do the work.
+s5  | trap-0   | 7.0  | 2.3 | 800  | V4.0 | 0.30 | Steam.
+s6  | trap-1   | 7.0  | 2.2 | 860  | V4.1 | 0.25 | Current.
+s7  | trap-6   | 8.6  | 3.0 | 960  | V4.2 | 0.40 | Fire.
+s8  | shotgun  | 12.0 | 2.2 | 960  | V5.0 | 0.15 | Four guns.
+s9  | mines    | 5.6  | 2.6 | 1000 | V5.1 | 0.30 | Claymores.
+s10 | boss     | 20.0 | 2.8 | 900  | V5.2 | 0.15 | See how far you get.
+end | card:end@trap-6 | 10.0 | 5.8 | 960 | V6 | 0.45 |
